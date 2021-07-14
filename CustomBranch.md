@@ -2,7 +2,10 @@ It is possible to parse Branches with custom structure as long as you know how t
 As an example, the `TLorentzVector` is added using this mechanism and we will walk through the steps needed:
 
 ### Provide a map between `fClassName` of your struct (as seen in .root) to a Julia type.
-Pass a `Dict{String, Type}` to `ROOTFile(filepath; customstructs)`. The `TLorentzVector` is shipped [by default](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L21).
+Pass a `Dict{String, Type}` to `ROOTFile(filepath; customstructs)`. The `TLorentzVector` is shipped [by default](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L21):
+```
+ROOTFile(filepath; customstructs = Dict("TLorentzVector" => LorentzVector{Float64}))
+```
 
 This `Dict` will subsequently be used by the `auto_T_JaggT` function [at here](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L213-L222) such that when we encounter a branch with this `fClassName`, we will return your `Type` as the detected element type of this branch.
 
