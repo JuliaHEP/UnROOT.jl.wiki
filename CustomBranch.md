@@ -1,12 +1,12 @@
 It is possible to parse Branches with custom structure as long as you know how the bytes should be interpreted.
 As an example, the `TLorentzVector` is added using this mechanism and we will walk through the steps needed:
 
-## Provide a map between `fClassName` of your struct (as seen in .root) to a Julia type.
+### Provide a map between `fClassName` of your struct (as seen in .root) to a Julia type.
 Pass a `Dict{String, Type}` to `ROOTFile(filepath; customstructs)`. The `TLorentzVector` is shipped [by default](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L21).
 
 This `Dict` will subsequently be used by the `auto_T_JaggT` function [at here](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L213-L222) such that when we encounter a branch with this `fClassName`, we will return your `Type` as the detected element type of this branch.
 
-## Extend the raw bytes interpreting function `UnROOT.interped_data`
+### Extend the raw bytes interpreting function `UnROOT.interped_data`
 By default, given a branch element type and a "jaggness" type, a general function [is defined](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L149) which will try to parse the raw bytes into Julia data structure. The `::Type{T}` will match what you have provided in the `Dict` in the previous step.
 
 Thus, to "teach" UnROOT how to interpret bytes for your type `T`, you would want to defined a more specific `interped_data` than the default one. Taking the `TLorentzVector` [as example](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/custom.jl#L23) again, we define a function:
@@ -34,4 +34,4 @@ UnROOT.interped_data(rawdata, rawoffsets, ::Type{MyType},
 ```
 should return `Vector{MyType}` because `UnROOT.interped_data` receives raw bytes of a basket at a time.
 
-And that's it! After 
+And that's it! Afterwards both `LazyBranch` and `LazyTree` will be able to constructed with correct type and also knows how to interpret bytes when you indexing or iterating through them
