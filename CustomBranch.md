@@ -1,0 +1,37 @@
+It is possible to parse Branches with custom structure as long as you know how the bytes should be interpreted.
+As an example, the `TLorentzVector` is added using this mechanism and we will walk through the steps needed:
+
+## Provide a map between `fClassName` of your struct (as seen in .root) to a Julia type.
+Pass a `Dict{String, Type}` to `ROOTFile(filepath; customstructs)`. The `TLorentzVector` is shipped [by default](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L21).
+
+This `Dict` will subsequently be used by the `auto_T_JaggT` function [at here](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L213-L222) such that when we encounter a branch with this `fClassName`, we will return your `Type` as the detected element type of this branch.
+
+## Extend the raw bytes interpreting function `UnROOT.interped_data`
+By default, given a branch element type and a "jaggness" type, a general function [is defined](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L149) which will try to parse the raw bytes into Julia data structure. The `::Type{T}` will match what you have provided in the `Dict` in the previous step.
+
+Thus, to "teach" UnROOT how to interpret bytes for your type `T`, you would want to defined a more specific `interped_data` than the default one. Taking the `TLorentzVector` [as example](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/custom.jl#L23) again, we define a function:
+```
+function UnROOT.interped_data(rawdata, rawoffsets, ::Type{LVF64}, ::Type{J}) where {T, J <: JaggType}
+    # even with rawoffsets, we know each TLV is destinied to be 64 bytes
+    [
+     reinterpret(LVF64, x) for x in Base.Iterators.partition(rawdata, 64)
+    ]
+end
+
+function Base.reinterpret(::Type{LVF64}, v::AbstractVector{UInt8}) where T
+    # x,y,z,t in ROOT
+    v4 = ntoh.(reinterpret(Float64, v[1+32:end]))
+    # t,x,y,z in LorentzVectors.jl
+    LVF64(v4[4], v4[1], v4[2], v4[3])
+end
+```
+
+The `Base.reinterpret` function is just a helper function, you could instead write everything inside `UnROOT.interped_data`. To expand a bit what we're doing here, the raw for a single `TLV` is always `64 bytes` long and the first `32 bytes` are TObject header which we don't care. The last `32 bytes` make up 4 `Float64` and we simply parse them and return a collection of (julia) `LorentzVector{Float64}`.
+
+In general, if `auto_T_JaggT` returned `MyType` as promised branch element type, then
+```
+UnROOT.interped_data(rawdata, rawoffsets, ::Type{MyType},
+```
+should return `Vector{MyType}` because `UnROOT.interped_data` receives raw bytes of a basket at a time.
+
+And that's it! After 
