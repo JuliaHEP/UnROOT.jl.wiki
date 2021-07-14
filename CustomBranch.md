@@ -11,6 +11,8 @@ By default, given a branch element type and a "jaggness" type, a general functio
 
 Thus, to "teach" UnROOT how to interpret bytes for your type `T`, you would want to defined a more specific `interped_data` than the default one. Taking the `TLorentzVector` [as example](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/custom.jl#L23) again, we define a function:
 ```
+using LorentzVector
+const LVF64 = LorentzVector{Float64}
 function UnROOT.interped_data(rawdata, rawoffsets, ::Type{LVF64}, ::Type{J}) where {T, J <: JaggType}
     # even with rawoffsets, we know each TLV is destinied to be 64 bytes
     [
