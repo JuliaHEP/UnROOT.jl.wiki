@@ -31,7 +31,10 @@ function Base.reinterpret(::Type{LVF64}, v::AbstractVector{UInt8}) where T
 end
 ```
 
-The `Base.reinterpret` function is just a helper function, you could instead write everything inside `UnROOT.interped_data`. To expand a bit what we're doing here, the raw for a single `TLV` is always `64 bytes` long and the first `32 bytes` are TObject header which we don't care. The last `32 bytes` make up 4 `Float64` and we simply parse them and return a collection of (julia) `LorentzVector{Float64}`.
+The `Base.reinterpret` function is just a helper function, you could instead write everything inside `UnROOT.interped_data`. 
+
+### More details
+To expand a bit what we're doing here, the raw for a single `TLV` is always `64 bytes` long and the first `32 bytes` are TObject header which we don't care. The last `32 bytes` make up 4 `Float64` and we simply parse them and return a collection of (julia) `LorentzVector{Float64}`.
 
 In general, if `auto_T_JaggT` returned `MyType` as promised branch element type, then
 ```
