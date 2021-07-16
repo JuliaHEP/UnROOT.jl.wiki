@@ -3,7 +3,7 @@ As an example, the `TLorentzVector` is added using this mechanism and we will wa
 
 ### 1. Provide a map between `fClassName` of your struct (as seen in .root) to a Julia type.
 Pass a `Dict{String, Type}` to `ROOTFile(filepath; customstructs)`. The `TLorentzVector` is shipped [by default](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L21):
-```
+```julia
 ROOTFile(filepath; customstructs = Dict("TLorentzVector" => LorentzVector{Float64}))
 ```
 
@@ -13,7 +13,7 @@ This `Dict` will subsequently be used by the `auto_T_JaggT` function [at here](h
 By default, given a branch element type and a "jaggness" type, a general function [is defined](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L149) which will try to parse the raw bytes into Julia data structure. The `::Type{T}` will match what you have provided in the `Dict` in the previous step.
 
 Thus, to "teach" UnROOT how to interpret bytes for your type `T`, you would want to defined a more specific `UnROOT.interped_data` than the default one. Taking the `TLorentzVector` [as example](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/custom.jl#L23) again, we define a function:
-```
+```julia
 using LorentzVector
 const LVF64 = LorentzVector{Float64}
 function UnROOT.interped_data(rawdata, rawoffsets, ::Type{LVF64}, ::Type{J}) where {T, J <: JaggType}
@@ -37,7 +37,7 @@ The `Base.reinterpret` function is just a helper function, you could instead wri
 To expand a bit what we're doing here, the `rawdata` for a single `TLV` is always `64 bytes` long and the first `32 bytes` are TObject header which we don't care (which is why we don't care about `rawoffsets` here). The last `32 bytes` make up 4 `Float64` and we simply parse them and return a collection of (julia) `LorentzVector{Float64}`.
 
 In general, if `auto_T_JaggT` returned `MyType` as promised branch element type, then
-```
+```julia
 UnROOT.interped_data(rawdata, rawoffsets, ::Type{MyType},
 ```
 should return `Vector{MyType}` because `UnROOT.interped_data` receives raw bytes of a basket at a time.
