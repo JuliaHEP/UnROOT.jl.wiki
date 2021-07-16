@@ -1,5 +1,5 @@
 You can bake a sysimage tailored for your analysis to reduce latency.
-```
+```julia
 > cat readtree.jl
 using UnROOT
 
@@ -20,14 +20,14 @@ Executed in   10.82 secs    fish           external
 ```
 
 In Julia, `]add PackageCompiler':
-```
+```julia
 julia> using PackageCompiler
 
 julia> PackageCompiler.create_sysimage(:UnROOT; precompile_statements_file="./readtree.jl", sysimage_path="./unroot.so", replace_default=false)'
 ```
 
 profit:
-```
+```fish
 > time julia -J ./unroot.so readtree.jl 
 t[1, :Electron_dxy] = Float32[0.00037050247]
 
