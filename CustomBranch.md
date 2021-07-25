@@ -17,7 +17,7 @@ Thus, to "teach" UnROOT how to interpret bytes for your type `T`, you would want
 using LorentzVector
 const LVF64 = LorentzVector{Float64}
 function UnROOT.interped_data(rawdata, rawoffsets, ::Type{LVF64}, ::Type{J}) where {T, J <: JaggType}
-    # even with rawoffsets, we know each TLV is destinied to be 64 bytes
+    # `rawoffsets` is actually redundant, since we know each TLV is always 64 bytes (withe 32 bytes header)
     [
      reinterpret(LVF64, x) for x in Base.Iterators.partition(rawdata, 64)
     ]
