@@ -12,7 +12,7 @@ This `Dict` will subsequently be used by the `auto_T_JaggT` function [at here](h
 ### 2. Extend the raw bytes interpreting function `UnROOT.interped_data`
 By default, given a branch element type and a "jaggness" type, a general function [is defined](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/root.jl#L149) which will try to parse the raw bytes into Julia data structure. The `::Type{T}` will match what you have provided in the `Dict` in the previous step.
 
-Thus, to "teach" UnROOT how to interpret bytes for your type `T`, you would want to defined a more specific `UnROOT.interped_data` than the default one. Taking the `TLorentzVector` [as example](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/custom.jl#L23) again, we define a function:
+Thus, to "teach" UnROOT how to interpret bytes for your type `T` (and `Base.sizeof()`), you would want to defined a more specific `UnROOT.interped_data` than the default one. Taking the `TLorentzVector` [as example](https://github.com/tamasgal/UnROOT.jl/blob/06b692523bbff3f467f6b7fe3544e411a719bc9e/src/custom.jl#L23) again, we define a function:
 ```julia
 using LorentzVector
 const LVF64 = LorentzVector{Float64}
@@ -31,7 +31,7 @@ function Base.reinterpret(::Type{LVF64}, v::AbstractVector{UInt8}) where T
 end
 ```
 
-The `Base.reinterpret` function is just a helper function, you could instead write everything inside `UnROOT.interped_data`. 
+The `Base.reinterpret` function is just a helper function, you could instead write everything inside `UnROOT.interped_data`. Here we don't need to make a `Base.sizeof(LVF64)` because it's simple enough that Julia figured it out itself.
 
 ### More details
 To expand a bit what we're doing here, the `rawdata` for a single `TLV` is always `64 bytes` long and the first `32 bytes` are TObject header which we don't care (which is why we don't care about `rawoffsets` here). The last `32 bytes` make up 4 `Float64` and we simply parse them and return a collection of (julia) `LorentzVector{Float64}`.
